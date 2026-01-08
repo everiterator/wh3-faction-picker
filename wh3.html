@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WH3 Race Picker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@400;700&display=swap');
+
+        :root {
+            --bg-dark: #0a0b10;
+            --panel-bg: #141619;
+            --wh3-red: #8a1c1c;
+            --wh3-red-bright: #b92626;
+            --gold: #c5a059;
+            --gold-dim: #8a6d3b;
+            --text-main: #e0e0e0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at center, #1b1e24 0%, #000000 100%);
+            color: var(--text-main);
+            font-family: 'Lato', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .picker-container {
+            background: var(--panel-bg);
+            border: 2px solid var(--gold-dim);
+            width: 90%;
+            max-width: 450px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.9), inset 0 0 60px rgba(0, 0, 0, 0.7);
+            position: relative;
+            /* Ensures container is above body background */
+            z-index: 1; 
+        }
+
+        /* Decorative Border Box */
+        .picker-container::after {
+            content: '';
+            position: absolute;
+            top: 4px; left: 4px; right: 4px; bottom: 4px;
+            border: 1px solid rgba(197, 160, 89, 0.2);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            text-transform: uppercase;
+            font-size: 2rem;
+            margin: 0 0 1rem 0;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+            border-bottom: 1px solid rgba(197, 160, 89, 0.3);
+            padding-bottom: 15px;
+        }
+
+        #result-area {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        #race-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+            text-transform: uppercase;
+            margin: 0;
+            letter-spacing: 1px;
+            line-height: 1.2;
+            padding: 0 10px;
+        }
+
+        button {
+            background: linear-gradient(180deg, var(--wh3-red) 0%, #4a0d0d 100%);
+            border: 1px solid var(--gold-dim);
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            padding: 15px 40px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.1s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+            outline: none;
+            
+            /* CRITICAL FIX: Ensures button is top layer and clickable */
+            position: relative; 
+            z-index: 100; 
+        }
+
+        button:hover {
+            background: linear-gradient(180deg, var(--wh3-red-bright) 0%, #6e1616 100%);
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(185, 38, 38, 0.4);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.8);
+        }
+
+        button:disabled {
+            background: #222;
+            border-color: #444;
+            color: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="picker-container">
+        <h1>Select Race</h1>
+
+        <div id="result-area">
+            <div id="race-name">Ready</div>
+        </div>
+
+        <button id="roll-btn">Roll</button>
+    </div>
+
+    <script>
+        // Full list of 24 Major Races (Based on Game Select Screen)
+        const races = [
+            "Beastmen",
+            "Bretonnia",
+            "Chaos Dwarfs",
+            "Daemons of Chaos",
+            "Dark Elves",
+            "Dwarfs",
+            "The Empire",
+            "Grand Cathay",
+            "Greenskins",
+            "High Elves",
+            "Khorne",
+            "Kislev",
+            "Lizardmen",
+            "Norsca",
+            "Nurgle",
+            "Ogre Kingdoms",
+            "Skaven",
+            "Slaanesh",
+            "Tomb Kings",
+            "Tzeentch",
+            "Vampire Coast",
+            "Vampire Counts",
+            "Warriors of Chaos",
+            "Wood Elves"
+        ];
+
+        const rollBtn = document.getElementById('roll-btn');
+        const raceEl = document.getElementById('race-name');
+
+        rollBtn.addEventListener('click', () => {
+            // Disable button
+            rollBtn.disabled = true;
+            rollBtn.textContent = "Rolling...";
+            
+            let counter = 0;
+            const totalRolls = 10; // Short roll count
+            let interval = 50; 
+
+            const animate = () => {
+                // Pick random race
+                const randomRace = races[Math.floor(Math.random() * races.length)];
+                
+                // Update text
+                raceEl.textContent = randomRace;
+                raceEl.style.color = '#777'; // Dim while rolling
+
+                counter++;
+
+                if (counter < totalRolls) {
+                    // Slow down slightly near the end
+                    if (counter > totalRolls * 0.7) interval += 40;
+                    
+                    setTimeout(animate, interval);
+                } else {
+                    finalize();
+                }
+            };
+
+            const finalize = () => {
+                const finalPick = races[Math.floor(Math.random() * races.length)];
+                
+                // Show Result
+                raceEl.textContent = finalPick;
+                raceEl.style.color = '#c5a059'; // Gold
+                raceEl.style.textShadow = "0 0 20px rgba(197, 160, 89, 0.8)";
+                
+                // Re-enable button
+                rollBtn.disabled = false;
+                rollBtn.textContent = "Roll Again";
+            };
+
+            animate();
+        });
+    </script>
+</body>
+</html>
